@@ -195,7 +195,7 @@ export default function InicioPage() {
   return (
     <div>
       <PageHeader title={t("dashboard.inicio")} />
-      <LanguageSwitcher />
+      
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
@@ -382,11 +382,6 @@ export default function InicioPage() {
             </div>
           </Link>
         </div>
-      </div>
-      <div className="mt-8">
-        <h3 className="mb-4 text-lg font-semibold text-gray-800">{t("inicio.demoData")}</h3>
-        <p className="mb-4 text-sm text-gray-600">{t("inicio.demoDataSub")}</p>
-        <DemoSeedButton empresaId={empresaId} />
       </div>
     </div>
   );

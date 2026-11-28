@@ -152,6 +152,22 @@ export async function moverTarea(
   );
 }
 
+export async function reordenarTareasColumna(
+  empresaId: string,
+  columna: string,
+  tareaIds: { id: string }[]
+): Promise<void> {
+  // Ejecutar secuencialmente para evitar condiciones de carrera
+  for (let i = 0; i < tareaIds.length; i++) {
+    await supabase
+      .from("tareas")
+      .update({ orden: i })
+      .eq("id", tareaIds[i].id)
+      .eq("empresa_id", empresaId)
+      .eq("columna", columna);
+  }
+}
+
 export async function eliminarTarea(id: string, empresaId: string): Promise<void> {
   const { error } = await supabase
     .from("tareas")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   DndContext,
@@ -28,6 +28,9 @@ import FormField from "@/components/ui/FormField";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { Plus, Pencil, Trash2, FolderOpen, GripVertical } from "lucide-react";
 import type { TareaConAsignado, Prioridad } from "@/lib/types/tareas";
+import {
+  moverTarea,
+} from "@/lib/services/tareas.service";
 
 /* =========================
    TIPOS
@@ -82,7 +85,6 @@ export function KanbanBoard({
   const [error, setError] = useState<Error | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [editingTarea, setEditingTarea] = useState<TareaConAsignado | null>(null);
-  const isMovingRef = useRef(false);
 
   const prioridadStyles: Record<string, string> = {
     baja: "bg-gray-100 text-gray-600",
@@ -116,12 +118,10 @@ export function KanbanBoard({
     }
   }, [columnas, cargarTareas]);
 
+  // Cargar tareas al montar
   useEffect(() => {
     cargarDatos();
   }, [cargarDatos]);
-
-  if (loading) return <Loading />;
-  if (error) return <ErrorBox error={error} onRetry={cargarDatos} />;
 
   const totalTareas = Object.values(columnData).reduce((sum, arr) => sum + arr.length, 0);
 
@@ -134,6 +134,9 @@ export function KanbanBoard({
     return undefined;
   }, [columnas, columnData]);
 
+  if (loading) return <Loading />;
+  if (error) return <ErrorBox error={error} onRetry={cargarDatos} />;
+
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
   };
@@ -143,7 +146,6 @@ export function KanbanBoard({
     setActiveId(null);
 
     if (!over) return;
-    if (isMovingRef.current) return;
 
     const activeId = active.id as string;
     const overId = over.id as string;
@@ -151,16 +153,13 @@ export function KanbanBoard({
     const tarea = findTarea(activeId);
     if (!tarea) return;
 
-    // Determinar columna destino
     let nuevaColumna: string | undefined;
-
     const columnaDestino = columnas.find((col) => col.id === overId);
     if (columnaDestino) {
       nuevaColumna = columnaDestino.id;
     } else {
-      // Verificar si se soltó sobre otra tarea
       for (const col of columnas) {
-        if (columnData[col.id]?.some((t) => t.id === overId)) {
+        if ((columnData[col.id] || []).some((t) => t.id === overId)) {
           nuevaColumna = col.id;
           break;
         }
@@ -169,22 +168,11 @@ export function KanbanBoard({
 
     if (!nuevaColumna || nuevaColumna === tarea.columna) return;
 
-    // Calcular nuevo orden (al final de la columna destino)
-    const orden = (columnData[nuevaColumna] || []).length;
-
-    // Guardar estado anterior para rollback
-    const prevColumnData = { ...columnData };
-
-    isMovingRef.current = true;
-
-    // Actualizar UI optimistamente
+    // UI optimista: mover tarea a la nueva columna
     setColumnData((prev) => {
       const sourceCol = tarea.columna as string;
       const sourceTasks = prev[sourceCol]?.filter((t) => t.id !== activeId) || [];
-      const targetTasks = [
-        ...(prev[nuevaColumna] || []),
-        { ...tarea, columna: nuevaColumna as TareaConAsignado["columna"] },
-      ];
+      const targetTasks = [...(prev[nuevaColumna] || []), { ...tarea, columna: nuevaColumna as TareaConAsignado["columna"] }];
       return {
         ...prev,
         [sourceCol]: sourceTasks,
@@ -192,17 +180,17 @@ export function KanbanBoard({
       };
     });
 
-    // Persistir en Supabase
     try {
-      await onMoverTarea(activeId, nuevaColumna, orden);
+      // Persistir en Supabase: mover la tarea a su nueva columna
+      await moverTarea(empresaId, activeId, nuevaColumna, 0);
+
+      // Recargar todos los datos desde Supabase para asegurar consistencia
+      await cargarDatos();
+
       onChange?.();
     } catch (err) {
       console.error("Error moving task:", err);
-      // Rollback al estado anterior
-      setColumnData(prevColumnData);
-      cargarDatos();
-    } finally {
-      isMovingRef.current = false;
+      await cargarDatos();
     }
   };
 
@@ -464,7 +452,7 @@ export function KanbanBoard({
             type="textarea"
             value={descripcion}
             onChange={(v: string) => setDescripcion(v)}
-            placeholder="Optional description"
+            placeholder={t(`${i18nPrefix}.optionalDescription`)}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -489,7 +477,7 @@ export function KanbanBoard({
               ]}
             />
             <FormField
-              label="Assigned to"
+              label={t(`${i18nPrefix}.assignedTo`)}
               name="asignadoId"
               type="select"
               value={asignadoId}
@@ -497,7 +485,7 @@ export function KanbanBoard({
               options={empleadoOptions}
             />
             <FormField
-              label="Due Date"
+              label={t(`${i18nPrefix}.dueDate`)}
               name="fechaLimite"
               type="date"
               value={fechaLimite}
@@ -505,7 +493,7 @@ export function KanbanBoard({
             />
           </div>
           {formError && <div className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">{formError}</div>}
-          <SubmitButton loading={formLoading} text={esEdicion ? "Update Task" : "Create Task"} />
+          <SubmitButton loading={formLoading} text={esEdicion ? t(`${i18nPrefix}.updateTask`) : t(`${i18nPrefix}.createTask`)} />
         </form>
       </Modal>
     );

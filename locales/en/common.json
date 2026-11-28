@@ -317,8 +317,6 @@
     "newProjectSub": "Create project and tasks",
     "newInvoice": "New Invoice",
     "newInvoiceSub": "Invoice a customer",
-    "demoData": "Demo Data",
-    "demoDataSub": "Load sample data to view the dashboard with content.",
     "cost": "Cost",
     "sale": "Sale",
     "units": "uds"
@@ -456,7 +454,6 @@
     "noActiveCompany": "No active company found. Sign in and select a company first.",
     "success": "Demo data loaded successfully.",
     "error": "Demo data could not be loaded. Try again.",
-    "loadDemoData": "Load demo data",
     "loadingCompany": "Loading company..."
   }
 }

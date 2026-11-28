@@ -89,6 +89,10 @@ export default function ProyectoKanbanPage() {
     await eliminarTarea(id, empresaId);
   };
 
+  const onChange = () => {
+    // KanbanBoard se encarga de recargar datos tras mover tareas
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-bold text-slate-900">{t("proyectos.kanban")}</h1>
@@ -123,8 +127,9 @@ export default function ProyectoKanbanPage() {
         onEliminarTarea={onEliminarTarea}
         i18nPrefix="tareas"
         emptyTitleKey="tareas.noTasks"
-        emptyDescription="No tasks found for this project."
+        emptyDescriptionKey="tareas.emptyDescriptionProject"
         addTaskLabelKey="tareas.addTask"
+        onChange={onChange}
       />
     </div>
   );

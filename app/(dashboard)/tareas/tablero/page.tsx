@@ -92,7 +92,7 @@ export default function TableroPage() {
   };
 
   const onChange = () => {
-    // Se puede usar para refrescar datos externos si es necesario
+    // KanbanBoard se encarga de recargar datos tras mover tareas
   };
 
   return (
@@ -108,7 +108,7 @@ export default function TableroPage() {
       onEliminarTarea={onEliminarTarea}
       i18nPrefix="tareas"
       emptyTitleKey="tareas.noTasks"
-      emptyDescription="Create tasks from the projects."
+      emptyDescriptionKey="tareas.emptyDescription"
       addTaskLabelKey="tareas.addTask"
       onChange={onChange}
     />
