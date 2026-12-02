@@ -8,6 +8,7 @@ import ErrorBox from "@/components/ui/ErrorBox";
 import Modal from "@/components/ui/Modal";
 import FormField from "@/components/ui/FormField";
 import SubmitButton from "@/components/ui/SubmitButton";
+import { obtenerPerfilActual } from "@/lib/services/empresa";
 import { listarProyectos, crearProyecto, actualizarProyecto, eliminarProyecto } from "@/lib/services/tareas.service";
 import { listarEmpleados } from "@/lib/services/rrhh.service";
 import { ServiceError } from "@/lib/services/supabase-service";
@@ -166,9 +167,11 @@ export default function ProyectosPage() {
     try {
       setLoading(true);
       setError(null);
-      const proyectos = await listarProyectos();
+      const perfil = await obtenerPerfilActual();
+      const empId = perfil?.empresa_id || "";
+      const proyectos = await listarProyectos(empId);
       setData(proyectos);
-      try { const emps = await listarEmpleados(); setEmpleados(emps.map((e: any) => ({ id: e.id, nombre: e.nombre }))); } catch {}
+      try { const emps = await listarEmpleados(empId); setEmpleados(emps.map((e: any) => ({ id: e.id, nombre: e.nombre }))); } catch {}
     } catch (err) {
       setError(err instanceof Error ? err : new ServiceError("UNKNOWN", "Error desconocido"));
     } finally {

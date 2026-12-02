@@ -5,6 +5,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import Loading from "@/components/ui/Loading";
 import ErrorBox from "@/components/ui/ErrorBox";
 import { ServiceError } from "@/lib/services/supabase-service";
+import { obtenerPerfilActual } from "@/lib/services/empresa";
 import { listarEmpleados } from "@/lib/services/rrhh.service";
 import { listarProyectos } from "@/lib/services/tareas.service";
 import { listarFacturas, listarClientes } from "@/lib/services/facturacion.service";
@@ -31,9 +32,13 @@ export default function InicioPage() {
       setLoading(true);
       setError(null);
 
+      const perfil = await obtenerPerfilActual();
+      if (!perfil) throw new Error("Could not get user profile");
+      if (!perfil.empresa_id) throw new Error("User has no company assigned");
+
       const [empleados, proyectos, facturas, clientes] = await Promise.all([
-        listarEmpleados(),
-        listarProyectos(),
+        listarEmpleados(perfil.empresa_id),
+        listarProyectos(perfil.empresa_id),
         listarFacturas(),
         listarClientes(),
       ]);

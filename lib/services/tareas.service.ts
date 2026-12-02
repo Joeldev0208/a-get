@@ -17,9 +17,13 @@ import type {
 
 // ---- Proyectos ----
 
-export async function listarProyectos(): Promise<Proyecto[]> {
+export async function listarProyectos(empresaId: string): Promise<Proyecto[]> {
   return fromSupabaseList(
-    supabase.from("proyectos").select("*").order("created_at", { ascending: false })
+    supabase
+      .from("proyectos")
+      .select("*")
+      .eq("empresa_id", empresaId)
+      .order("created_at", { ascending: false })
   );
 }
 
@@ -93,23 +97,25 @@ export async function obtenerTarea(id: string): Promise<TareaConAsignado> {
   );
 }
 
-export async function crearTarea(input: TareaInput): Promise<Tarea> {
+export async function crearTarea(empresaId: string, input: TareaInput): Promise<Tarea> {
   return fromSupabaseSingle(
-    supabase.from("tareas").insert(input).select("*").single()
+    supabase.from("tareas").insert({ ...input, empresa_id: empresaId }).select("*").single()
   );
 }
 
 export async function actualizarTarea(
   id: string,
+  empresaId: string,
   input: Partial<TareaInput>
 ): Promise<Tarea> {
   return fromSupabaseSingle(
-    supabase.from("tareas").update(input).eq("id", id).select("*").single()
+    supabase.from("tareas").update(input).eq("id", id).eq("empresa_id", empresaId).select("*").single()
   );
 }
 
 export async function moverTarea(
   id: string,
+  empresaId: string,
   columna: string,
   orden: number
 ): Promise<Tarea> {
@@ -118,13 +124,18 @@ export async function moverTarea(
       .from("tareas")
       .update({ columna, orden })
       .eq("id", id)
+      .eq("empresa_id", empresaId)
       .select("*")
       .single()
   );
 }
 
-export async function eliminarTarea(id: string): Promise<void> {
-  const { error } = await supabase.from("tareas").delete().eq("id", id);
+export async function eliminarTarea(id: string, empresaId: string): Promise<void> {
+  const { error } = await supabase
+    .from("tareas")
+    .delete()
+    .eq("id", id)
+    .eq("empresa_id", empresaId);
   if (error) {
     throw new Error(error.message);
   }

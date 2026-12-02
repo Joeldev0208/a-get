@@ -18,11 +18,12 @@ import type {
 
 // ---- Empleados ----
 
-export async function listarEmpleados(): Promise<EmpleadoConDepartamento[]> {
+export async function listarEmpleados(empresaId: string): Promise<EmpleadoConDepartamento[]> {
   return fromSupabaseList(
     supabase
       .from("empleados")
       .select("*, departamentos(nombre)")
+      .eq("empresa_id", empresaId)
       .order("nombre")
   );
 }

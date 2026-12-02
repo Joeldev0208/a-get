@@ -8,6 +8,7 @@ import ErrorBox from "@/components/ui/ErrorBox";
 import Modal from "@/components/ui/Modal";
 import FormField from "@/components/ui/FormField";
 import SubmitButton from "@/components/ui/SubmitButton";
+import { obtenerPerfilActual } from "@/lib/services/empresa";
 import { listarAsistencia, registrarAsistencia, actualizarAsistencia, eliminarAsistencia, listarEmpleados } from "@/lib/services/rrhh.service";
 import { ServiceError } from "@/lib/services/supabase-service";
 import type { Asistencia, Empleado, EstadoAsistencia } from "@/lib/types/rrhh";
@@ -109,7 +110,10 @@ export default function AsistenciaPage() {
     try {
       setLoading(true);
       setError(null);
-      const [asistencias, emps] = await Promise.all([listarAsistencia(), listarEmpleados()]);
+      const perfil = await obtenerPerfilActual();
+      if (!perfil) throw new Error("Could not get user profile");
+      if (!perfil.empresa_id) throw new Error("User has no company assigned");
+      const [asistencias, emps] = await Promise.all([listarAsistencia(), listarEmpleados(perfil.empresa_id)]);
       setData(asistencias);
       setEmpleados(emps);
     } catch (err) {

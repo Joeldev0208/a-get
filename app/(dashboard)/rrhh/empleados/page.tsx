@@ -8,6 +8,7 @@ import ErrorBox from "@/components/ui/ErrorBox";
 import Modal from "@/components/ui/Modal";
 import FormField from "@/components/ui/FormField";
 import SubmitButton from "@/components/ui/SubmitButton";
+import { obtenerPerfilActual } from "@/lib/services/empresa";
 import { listarEmpleados, crearEmpleado, actualizarEmpleado, eliminarEmpleado, listarDepartamentos } from "@/lib/services/rrhh.service";
 import { ServiceError } from "@/lib/services/supabase-service";
 import type { Departamento, EmpleadoConDepartamento } from "@/lib/types/rrhh";
@@ -157,7 +158,9 @@ export default function EmpleadosPage() {
     try {
       setLoading(true);
       setError(null);
-      const [empleados, deptos] = await Promise.all([listarEmpleados(), listarDepartamentos()]);
+      const perfil = await obtenerPerfilActual();
+      const empId = perfil?.empresa_id || "";
+      const [empleados, deptos] = await Promise.all([listarEmpleados(empId), listarDepartamentos()]);
       setData(empleados);
       setDepartamentos(deptos);
     } catch (err) {
