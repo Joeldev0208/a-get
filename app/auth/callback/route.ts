@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const loginUrl = new URL("/login", request.url);
 
   if (!code) {
-    loginUrl.searchParams.set("authError", "google");
+    loginUrl.searchParams.set("authError", "callback");
     return NextResponse.redirect(loginUrl);
   }
 
@@ -33,14 +33,14 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       console.error("Google OAuth callback error:", error);
-      loginUrl.searchParams.set("authError", "google");
+      loginUrl.searchParams.set("authError", "callback");
       return NextResponse.redirect(loginUrl);
     }
 
     return response;
   } catch (error) {
     console.error("Google OAuth callback error:", error);
-    loginUrl.searchParams.set("authError", "google");
+    loginUrl.searchParams.set("authError", "callback");
     return NextResponse.redirect(loginUrl);
   }
 }

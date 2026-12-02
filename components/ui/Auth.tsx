@@ -40,12 +40,14 @@ export default function Auth({ isOpen, onClose, onSuccess, initialMode = "login"
   const [nombre, setNombre] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const resetForm = () => {
     setEmail("");
     setPassword("");
     setNombre("");
     setError(null);
+    setSuccessMessage(null);
   };
 
   const cambiarModo = (nuevoModo: Modo) => {
@@ -56,6 +58,7 @@ export default function Auth({ isOpen, onClose, onSuccess, initialMode = "login"
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccessMessage(null);
 
     if (!email.trim()) { setError(t("auth.emailRequired")); return; }
     if (!password || password.length < 6) { setError(t("auth.passwordMin")); return; }
@@ -83,15 +86,23 @@ export default function Auth({ isOpen, onClose, onSuccess, initialMode = "login"
           email: email.trim(),
           password,
           options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
             data: {
               nombre: nombre.trim(),
             },
           },
         });
-        const { error } = await Promise.race([signupPromise, timeoutPromise]);
+        const { data, error } = await Promise.race([signupPromise, timeoutPromise]);
         if (error) throw error;
-        alert(t("auth.successRegister"));
-        cambiarModo("login");
+        if (data.session) {
+          onSuccess();
+        } else {
+          setModo("login");
+          setEmail(email.trim());
+          setPassword("");
+          setNombre("");
+          setSuccessMessage(t("auth.confirmEmail"));
+        }
       }
     } catch (err: unknown) {
       // Manejo detallado de errores
@@ -144,9 +155,14 @@ export default function Auth({ isOpen, onClose, onSuccess, initialMode = "login"
         )}
         <FormField label={t("auth.email")} name="email" type="email" value={email} onChange={setEmail} required placeholder={t("auth.emailPlaceholder")} />
         <FormField label={t("auth.password")} name="password" type="password" value={password} onChange={setPassword} required placeholder={t("auth.passwordPlaceholder")} />
-        {(error || searchParams.get("authError") === "google") && (
+        {(error || searchParams.get("authError") === "callback") && (
           <div className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">
-            {error || t("auth.error.google")}
+            {error || t("auth.error.callback")}
+          </div>
+        )}
+        {successMessage && (
+          <div className="rounded-lg bg-green-50 px-4 py-2 text-sm text-green-700" role="status">
+            {successMessage}
           </div>
         )}
         <SubmitButton loading={loading} text={modo === "login" ? t("auth.loginButton") : t("auth.registerButton")} />

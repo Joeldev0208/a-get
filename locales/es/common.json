@@ -87,7 +87,7 @@
     "emailRequired": "El email es obligatorio",
     "passwordMin": "La contraseña debe tener al menos 6 caracteres",
     "nameRequired": "El nombre es obligatorio",
-    "successRegister": "Registro exitoso. Ahora puedes iniciar sesión.",
+    "confirmEmail": "Revisa tu correo y confirma la cuenta. Después volverás a la aplicación con la sesión iniciada.",
     "subtitle": "Sistema de Gestión PYME",
     "error": {
       "timeout": "Tiempo de espera agotado. Verifica tu conexión a internet.",
@@ -97,6 +97,7 @@
       "rateLimit": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
       "validation": "Datos inválidos. Revisa los campos e intenta de nuevo.",
       "google": "Error al iniciar sesión con Google",
+      "callback": "No se pudo completar la autenticación. Inténtalo de nuevo.",
       "unexpected": "Ha ocurrido un error inesperado."
     }
   },

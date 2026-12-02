@@ -1,13 +1,23 @@
 "use client";
 
 import { Suspense } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Auth from "@/components/ui/Auth";
+import { useAuth } from "@/components/ui/AuthProvider";
 
 export default function Home() {
+  const router = useRouter();
+  const { user, loading } = useAuth();
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "registro">("login");
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace("/login");
+    }
+  }, [loading, router, user]);
 
   const openLogin = () => { setAuthMode("login"); setShowAuth(true); };
   const openRegistro = () => { setAuthMode("registro"); setShowAuth(true); };
@@ -125,7 +135,7 @@ export default function Home() {
           onClose={() => setShowAuth(false)}
           onSuccess={() => {
             setShowAuth(false);
-            window.location.href = "/inicio";
+            window.location.href = "/login";
           }}
           initialMode={authMode}
         />

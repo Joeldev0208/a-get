@@ -15,7 +15,7 @@ vi.mock("@supabase/ssr", () => ({
   createServerClient: mocks.createServerClient,
 }));
 
-describe("Google auth callback", () => {
+describe("OAuth auth callback", () => {
   beforeEach(() => {
     mocks.exchangeCodeForSession.mockReset();
     mocks.createServerClient.mockClear();
@@ -32,14 +32,14 @@ describe("Google auth callback", () => {
     expect(response.headers.get("location")).toBe("https://example.test/login");
   });
 
-  it("shows a login error when Google returns without an authorization code", async () => {
+  it("shows a login error when the provider returns without an authorization code", async () => {
     const response = await GET(
       new NextRequest("https://example.test/auth/callback?error=access_denied")
     );
 
     expect(mocks.createServerClient).not.toHaveBeenCalled();
     expect(response.headers.get("location")).toBe(
-      "https://example.test/login?authError=google"
+      "https://example.test/login?authError=callback"
     );
   });
 });

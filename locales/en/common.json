@@ -87,7 +87,7 @@
     "emailRequired": "Email is required",
     "passwordMin": "Password must be at least 6 characters",
     "nameRequired": "Name is required",
-    "successRegister": "Registration successful. You can now sign in.",
+    "confirmEmail": "Check your email and confirm your account. You will return to the app signed in.",
     "subtitle": "PYME Management System",
     "error": {
       "timeout": "Request timed out. Check your internet connection.",
@@ -97,6 +97,7 @@
       "rateLimit": "Too many attempts. Wait a moment and try again.",
       "validation": "Invalid data. Check the fields and try again.",
       "google": "Error signing in with Google.",
+      "callback": "Authentication could not be completed. Please try again.",
       "unexpected": "An unexpected error occurred."
     }
   },
