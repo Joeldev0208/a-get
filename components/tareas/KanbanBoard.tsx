@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   DndContext,
@@ -8,6 +8,7 @@ import {
   closestCorners,
   KeyboardSensor,
   PointerSensor,
+  useDroppable,
   useSensor,
   useSensors,
   type DragStartEvent,
@@ -37,6 +38,27 @@ const COLUMNAS: { id: ColumnaKanban; color: string }[] = [
   { id: "en_revision", color: "border-t-yellow-500" },
   { id: "completadas", color: "border-t-green-500" },
 ];
+
+function KanbanColumn({
+  id,
+  color,
+  children,
+}: {
+  id: ColumnaKanban;
+  color: string;
+  children: ReactNode;
+}) {
+  const { setNodeRef } = useDroppable({ id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`flex flex-col rounded-xl border border-gray-200 bg-gray-50 border-t-4 ${color}`}
+    >
+      {children}
+    </div>
+  );
+}
 
 export default function KanbanBoard({ tareas, proyectoId, onMoverTarea, onNuevaTarea, onEditarTarea, onEliminarTarea, loading }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -132,10 +154,10 @@ export default function KanbanBoard({ tareas, proyectoId, onMoverTarea, onNuevaT
             {COLUMNAS.map((col) => {
               const items = tareasPorColumna(col.id);
               return (
-                <div
+                <KanbanColumn
                   key={col.id}
                   id={col.id}
-                  className={`flex flex-col rounded-xl border border-gray-200 bg-gray-50 border-t-4 ${col.color}`}
+                  color={col.color}
                 >
                   <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
                     <span className="text-xs font-semibold text-gray-700">{COLUMN_LABELS[col.id]}</span>
@@ -159,7 +181,7 @@ export default function KanbanBoard({ tareas, proyectoId, onMoverTarea, onNuevaT
                       )}
                     </SortableContext>
                   </div>
-                </div>
+                </KanbanColumn>
               );
             })}
           </div>

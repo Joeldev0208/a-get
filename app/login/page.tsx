@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "next/navigation";
-import { Building2, KeyRound, ArrowRight, LogIn } from "lucide-react";
 import Auth from "@/components/ui/Auth";
 import { useAuth } from "@/components/ui/AuthProvider";
 import EmpresaSelector from "@/components/empresa/EmpresaSelector";
@@ -12,13 +12,7 @@ export default function LoginPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user, loading } = useAuth();
-  const [autenticado, setAutenticado] = useState(false);
-
-  useEffect(() => {
-    if (!loading && user) {
-      setAutenticado(true);
-    }
-  }, [user, loading]);
+  const [loginSuccessful, setLoginSuccessful] = useState(false);
 
   if (loading) {
     return (
@@ -32,7 +26,7 @@ export default function LoginPage() {
   }
 
   // Si ya está autenticado, mostrar el selector de empresa
-  if (autenticado) {
+  if (user || loginSuccessful) {
     return <EmpresaSelector />;
   }
 
@@ -43,11 +37,13 @@ export default function LoginPage() {
           <h1 className="text-3xl font-bold text-slate-900">{t("dashboard.ag")}</h1>
           <p className="mt-2 text-sm text-slate-600">{t("login.subtitle")}</p>
         </div>
-        <Auth
-          isOpen={true}
-          onClose={() => router.push("/")}
-          onSuccess={() => setAutenticado(true)}
-        />
+        <Suspense fallback={null}>
+          <Auth
+            isOpen={true}
+            onClose={() => router.push("/")}
+            onSuccess={() => setLoginSuccessful(true)}
+          />
+        </Suspense>
       </div>
     </div>
   );

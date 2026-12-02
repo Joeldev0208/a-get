@@ -1,48 +1,46 @@
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-export async function GET(request: Request) {
-  const requestUrl = new URL(request.url);
-  const code = requestUrl.searchParams.get("code");
-  const next = requestUrl.searchParams.get("next") ?? "/inicio";
+export async function GET(request: NextRequest) {
+  const code = request.nextUrl.searchParams.get("code");
+  const loginUrl = new URL("/login", request.url);
 
-  if (code) {
-    // Crear la respuesta inicial para poder setear cookies en ella
-    const response = NextResponse.redirect(new URL(next, requestUrl.origin));
-    
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-      {
-        cookies: {
-          getAll() {
-            // Leer cookies del request original
-            const cookieHeader = request.headers.get("cookie") ?? "";
-            return cookieHeader.split("; ").filter(Boolean).map(c => {
-              const idx = c.indexOf("=");
-              if (idx === -1) return { name: c.trim(), value: "" };
-              return {
-                name: c.substring(0, idx).trim(),
-                value: c.substring(idx + 1).trim(),
-              };
-            });
-          },
-          setAll(cookiesToSet) {
-            // Escribir TODAS las cookies de sesión en la respuesta de redirect
-            cookiesToSet.forEach(({ name, value, options }) => {
-              response.cookies.set(name, value, options);
-            });
-          },
-        },
-      }
-    );
-
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      return response;
-    }
+  if (!code) {
+    loginUrl.searchParams.set("authError", "google");
+    return NextResponse.redirect(loginUrl);
   }
 
-  // Si no hay código o hubo error, redirigir al login
-  return NextResponse.redirect(new URL("/login?error=session_error", requestUrl.origin));
+  const response = NextResponse.redirect(loginUrl);
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+        },
+      },
+    }
+  );
+
+  try {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      console.error("Google OAuth callback error:", error);
+      loginUrl.searchParams.set("authError", "google");
+      return NextResponse.redirect(loginUrl);
+    }
+
+    return response;
+  } catch (error) {
+    console.error("Google OAuth callback error:", error);
+    loginUrl.searchParams.set("authError", "google");
+    return NextResponse.redirect(loginUrl);
+  }
 }

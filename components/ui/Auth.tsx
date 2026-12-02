@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
 import Modal from "./Modal";
@@ -16,8 +17,23 @@ interface AuthProps {
   initialMode?: Modo;
 }
 
+function getErrorDetails(error: unknown) {
+  if (!(error instanceof Error)) {
+    return { message: String(error), name: "", code: "", status: undefined };
+  }
+
+  const authError = error as Error & { code?: unknown; status?: unknown };
+  return {
+    message: error.message,
+    name: error.name,
+    code: typeof authError.code === "string" ? authError.code : "",
+    status: authError.status,
+  };
+}
+
 export default function Auth({ isOpen, onClose, onSuccess, initialMode = "login" }: AuthProps) {
   const { t } = useTranslation();
+  const searchParams = useSearchParams();
   const [modo, setModo] = useState<Modo>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -77,15 +93,14 @@ export default function Auth({ isOpen, onClose, onSuccess, initialMode = "login"
         alert(t("auth.successRegister"));
         cambiarModo("login");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       // Manejo detallado de errores
-      const errorMsg = err?.message || "";
-      const errorCode = err?.code || "";
-      const errorStatus = err?.status || "";
+      const { message: errorMsg, name: errorName, code: errorCode, status: errorStatus } =
+        getErrorDetails(err);
 
-      if (err?.name === "TimeoutError" || errorMsg.includes(t("auth.error.timeout"))) {
+      if (errorName === "TimeoutError" || errorMsg.includes(t("auth.error.timeout"))) {
         setError(t("auth.error.timeout"));
-      } else if (err?.name === "AuthRetryableFetchError" || errorMsg.includes("fetch") || errorMsg.includes("network") || errorMsg.includes("ERR_NAME_NOT_RESOLVED")) {
+      } else if (errorName === "AuthRetryableFetchError" || errorMsg.includes("fetch") || errorMsg.includes("network") || errorMsg.includes("ERR_NAME_NOT_RESOLVED")) {
         setError(t("auth.error.network"));
       } else if (errorMsg.includes("Invalid login credentials")) {
         setError(t("auth.error.invalidCredentials"));
@@ -96,7 +111,7 @@ export default function Auth({ isOpen, onClose, onSuccess, initialMode = "login"
       } else if (errorCode === "validation_failed") {
         setError(t("auth.error.validation"));
       } else {
-        setError(err?.message || t("auth.error.unexpected"));
+        setError(errorMsg || t("auth.error.unexpected"));
       }
       console.error("Auth error detallado:", err);
     } finally {
@@ -115,8 +130,8 @@ export default function Auth({ isOpen, onClose, onSuccess, initialMode = "login"
         },
       });
       if (error) throw error;
-    } catch (err: any) {
-      setError(err.message || t("auth.error.google"));
+    } catch (err: unknown) {
+      setError(getErrorDetails(err).message || t("auth.error.google"));
       setLoading(false);
     }
   };
@@ -129,7 +144,11 @@ export default function Auth({ isOpen, onClose, onSuccess, initialMode = "login"
         )}
         <FormField label={t("auth.email")} name="email" type="email" value={email} onChange={setEmail} required placeholder={t("auth.emailPlaceholder")} />
         <FormField label={t("auth.password")} name="password" type="password" value={password} onChange={setPassword} required placeholder={t("auth.passwordPlaceholder")} />
-        {error && <div className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">{error}</div>}
+        {(error || searchParams.get("authError") === "google") && (
+          <div className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">
+            {error || t("auth.error.google")}
+          </div>
+        )}
         <SubmitButton loading={loading} text={modo === "login" ? t("auth.loginButton") : t("auth.registerButton")} />
 
         <div className="relative my-4">
