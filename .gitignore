@@ -30,11 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files - solo ignorar .env.local, .env.development, etc.
-# .env.example SÍ se sube a git para documentar variables necesarias
-.env.development.local
-.env.test.local
-.env.production.local
+# env files - nunca subir credenciales reales
+.env*
+!.env.example
 
 # vercel
 .vercel
