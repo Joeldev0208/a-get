@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useState } from "react";
 import Link from "next/link";
 import Auth from "@/components/ui/Auth";
@@ -117,16 +118,18 @@ export default function Home() {
       </footer>
 
       {/* Modal de Auth (solo inicio/registro manual, nunca para demo) */}
-      <Auth
-        key={authMode}
-        isOpen={showAuth}
-        onClose={() => setShowAuth(false)}
-        onSuccess={() => {
-          setShowAuth(false);
-          window.location.href = "/inicio";
-        }}
-        initialMode={authMode}
-      />
+      <Suspense fallback={null}>
+        <Auth
+          key={authMode}
+          isOpen={showAuth}
+          onClose={() => setShowAuth(false)}
+          onSuccess={() => {
+            setShowAuth(false);
+            window.location.href = "/inicio";
+          }}
+          initialMode={authMode}
+        />
+      </Suspense>
     </div>
   );
 }
