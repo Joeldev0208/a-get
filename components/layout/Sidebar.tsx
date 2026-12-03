@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -111,7 +112,13 @@ export default function Sidebar() {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.sidebarLogo}>
-        <ClipboardList size={24} />
+        <Image
+          src="/aget-logo.svg"
+          alt=""
+          width={32}
+          height={32}
+          className={styles.sidebarLogoImage}
+        />
         <span>AGET</span>
       </div>
       <nav className={styles.sidebarNav}>

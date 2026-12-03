@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">AGET — monograma entrelazado</title>
+  <desc id="desc">Una A ascendente, una G curva y trazos horizontales compartidos que sugieren la E y la T forman un único monograma azul.</desc>
+  <g fill="#2454F4">
+    <path d="m108 368 117-224q8-16 25-16h19l83 160h-46l-56-108-96 188Z"/>
+    <path d="M250 128h144l-22 40H250Z"/>
+    <path d="M174 248h192v62q0 58-58 58h-98l22-40h74q20 0 20-20v-20H154Z"/>
+  </g>
+</svg>

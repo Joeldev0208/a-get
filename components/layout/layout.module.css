@@ -28,6 +28,12 @@
   font-size: 1.25rem;
 }
 
+.sidebarLogoImage {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
 .sidebarNav {
   flex: 1;
   padding: 12px 8px;

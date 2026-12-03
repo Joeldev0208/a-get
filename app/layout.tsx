@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: "AGET - Sistema de Gestión PYME",
   description:
     "Sistema SaaS para gestión de RR.HH., Tareas y Facturación PYME",
+  icons: {
+    icon: "/aget-logo.svg",
+  },
 };
 
 export default function RootLayout({
