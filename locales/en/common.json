@@ -299,6 +299,9 @@
       "registered": "registered"
     },
     "salesAnalysis": "Sales Analysis",
+    "invoiceComparison": "Collected vs. overdue invoices",
+    "collectedInvoices": "Collected invoices",
+    "overdueInvoices": "Overdue invoices",
     "earningsPeriod": "Earnings for the Period",
     "estimatedLosses": "Estimated Losses",
     "netBalance": "Net Balance",

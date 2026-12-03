@@ -299,6 +299,9 @@
       "registered": "registrados"
     },
     "salesAnalysis": "Análisis de Ventas",
+    "invoiceComparison": "Facturas cobradas y vencidas",
+    "collectedInvoices": "Facturas cobradas",
+    "overdueInvoices": "Facturas vencidas",
     "earningsPeriod": "Ganancias del Período",
     "estimatedLosses": "Pérdidas Estimadas",
     "netBalance": "Balance Neto",

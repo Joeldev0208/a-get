@@ -192,6 +192,10 @@ export default function InicioPage() {
     },
   ];
 
+  const maxInvoiceTotal = Math.max(analisis.gananciasTotales, analisis.perdidasEstimadas, 0);
+  const collectedWidth = maxInvoiceTotal > 0 ? Math.max(0, analisis.gananciasTotales / maxInvoiceTotal * 100) : 0;
+  const overdueWidth = maxInvoiceTotal > 0 ? Math.max(0, analisis.perdidasEstimadas / maxInvoiceTotal * 100) : 0;
+
   return (
     <div>
       <PageHeader title={t("dashboard.inicio")} />
@@ -287,6 +291,29 @@ export default function InicioPage() {
             </div>
           </div>
         </div>
+
+        <figure aria-labelledby="invoice-comparison-title" className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <figcaption id="invoice-comparison-title" className="mb-4 text-sm font-semibold text-gray-700">
+            {t("inicio.invoiceComparison")}
+          </figcaption>
+          <div className="space-y-4">
+            {[
+              { label: t("inicio.collectedInvoices"), amount: analisis.gananciasTotales, width: collectedWidth, color: "#16a34a" },
+              { label: t("inicio.overdueInvoices"), amount: analisis.perdidasEstimadas, width: overdueWidth, color: "#dc2626" },
+            ].map(({ label, amount, width, color }) => (
+              <div key={label}>
+                <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
+                  <span className="font-medium text-gray-700">{label}</span>
+                  <span className="text-gray-600">${amount.toLocaleString()}</span>
+                </div>
+                <svg aria-hidden="true" className="block h-3 w-full" viewBox="0 0 100 8" preserveAspectRatio="none">
+                  <rect width="100" height="8" rx="4" fill="#e5e7eb" />
+                  <rect width={width} height="8" rx="4" fill={color} />
+                </svg>
+              </div>
+            ))}
+          </div>
+        </figure>
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
