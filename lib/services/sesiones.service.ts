@@ -11,7 +11,7 @@ export async function listarSesiones(empresaId: string): Promise<SesionConUsuari
   return fromSupabaseList(
     supabase
       .from("sesiones")
-      .select("*, perfiles_usuario(rol, usuarios(email))")
+      .select("*, perfiles_usuario(rol, email)")
       .eq("empresa_id", empresaId)
       .order("fecha_apertura", { ascending: false })
   );
@@ -21,16 +21,24 @@ export async function obtenerSesion(id: string, empresaId: string): Promise<Sesi
   return fromSupabaseSingle(
     supabase
       .from("sesiones")
-      .select("*, perfiles_usuario(rol, usuarios(email))")
+      .select("*, perfiles_usuario(rol, email)")
       .eq("id", id)
       .eq("empresa_id", empresaId)
       .single()
   );
 }
 
-export async function abrirSesion(empresaId: string, input: Omit<SesionInput, "empresa_id">): Promise<Sesion> {
+export async function abrirSesion(
+  empresaId: string,
+  usuarioId: string,
+  input: SesionInput
+): Promise<Sesion> {
   return fromSupabaseSingle(
-    supabase.from("sesiones").insert({ ...input, empresa_id: empresaId }).select("*").single()
+    supabase
+      .from("sesiones")
+      .insert({ ...input, empresa_id: empresaId, usuario_id: usuarioId })
+      .select("*")
+      .single()
   );
 }
 
@@ -66,17 +74,21 @@ export async function eliminarSesion(id: string, empresaId: string): Promise<voi
   }
 }
 
-export async function obtenerSesionAbierta(empresaId: string): Promise<SesionConUsuario | null> {
+export async function obtenerSesionAbierta(
+  empresaId: string,
+  usuarioId: string
+): Promise<SesionConUsuario | null> {
   const { data, error } = await supabase
     .from("sesiones")
-    .select("*, perfiles_usuario(rol, usuarios(email))")
+    .select("*, perfiles_usuario(rol, email)")
     .eq("empresa_id", empresaId)
+    .eq("usuario_id", usuarioId)
     .eq("estado", "abierta")
     .order("fecha_apertura", { ascending: false })
     .limit(1)
-    .single();
+    .maybeSingle();
 
-  if (error && error.code !== "PGRST116") {
+  if (error) {
     throw new Error(error.message);
   }
 

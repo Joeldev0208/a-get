@@ -182,6 +182,8 @@ export default function EmpresaSelector() {
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                   />
                   <input
+                    id="codigoEmpresa"
+                    name="codigoEmpresa"
                     type="text"
                     value={codigoEmpresa}
                     onChange={(e) => setCodigoEmpresa(e.target.value.toUpperCase())}
@@ -225,6 +227,8 @@ export default function EmpresaSelector() {
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                   />
                   <input
+                    id="nombreEmpresa"
+                    name="nombreEmpresa"
                     type="text"
                     value={nombreEmpresa}
                     onChange={(e) => setNombreEmpresa(e.target.value)}

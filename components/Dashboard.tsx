@@ -7,6 +7,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
 import styles from "@/components/layout/layout.module.css";
 import { buscarPerfilActual } from "@/lib/services/empresa";
+import { puedeAccederRuta } from "@/lib/types/empresa";
 import Loading from "@/components/ui/Loading";
 
 const pageTitleKeys: Record<string, string> = {
@@ -40,6 +41,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [checking, setChecking] = useState(true);
+  const [profileError, setProfileError] = useState(false);
   const title = t(pageTitleKeys[pathname] || "dashboard.ag");
 
   useEffect(() => {
@@ -50,9 +52,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           router.replace("/login");
           return;
         }
+        if (!puedeAccederRuta(perfil.rol, pathname)) {
+          router.replace("/inicio");
+          return;
+        }
       } catch (err) {
         console.error("[Dashboard] Error verificando perfil:", err);
-        router.replace("/login");
+        setProfileError(true);
         return;
       } finally {
         setChecking(false);
@@ -60,9 +66,16 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     };
 
     verificarPerfil();
-  }, [router]);
+  }, [pathname, router]);
 
   if (checking) return <Loading />;
+  if (profileError) {
+    return (
+      <div role="alert" className="p-6 text-center text-sm text-red-700">
+        No se pudo verificar tu perfil. Recarga la página para volver a intentarlo.
+      </div>
+    );
+  }
 
   return (
     <div className={styles.dashboardLayout}>

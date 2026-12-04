@@ -265,11 +265,14 @@
     "approve": "Approve access",
     "roles": {
       "gerente": "Manager",
-      "contador": "Accountant",
-      "cajero_vendedor": "Cashier / Salesperson",
+      "contabilidad": "Accounting",
+      "ventas": "Sales",
+      "contador": "Accountant (legacy role)",
+      "cajero_vendedor": "Cashier / salesperson (legacy role)",
       "inventario": "Inventory",
       "rrhh": "HR",
-      "empleado_general": "General Employee"
+      "empleado": "Employee",
+      "empleado_general": "General employee (legacy role)"
     }
   },
   "language": {
@@ -309,6 +312,7 @@
     "employeePortal": "Use these links to view your assigned tasks and your attendance records.",
     "myTasks": "My assigned tasks",
     "myAttendance": "My attendance",
+    "roleDashboard": "Use the menu to access only the modules allowed for your role.",
     "earningsPeriod": "Earnings for the Period",
     "estimatedLosses": "Estimated Losses",
     "netBalance": "Net Balance",

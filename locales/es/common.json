@@ -265,11 +265,14 @@
     "approve": "Aprobar acceso",
     "roles": {
       "gerente": "Gerente",
-      "contador": "Contador",
-      "cajero_vendedor": "Cajero / Vendedor",
+      "contabilidad": "Contabilidad",
+      "ventas": "Ventas",
+      "contador": "Contador (rol anterior)",
+      "cajero_vendedor": "Cajero / vendedor (rol anterior)",
       "inventario": "Inventario",
       "rrhh": "RR.HH.",
-      "empleado_general": "Empleado General"
+      "empleado": "Empleado",
+      "empleado_general": "Empleado general (rol anterior)"
     }
   },
   "language": {
@@ -309,6 +312,7 @@
     "employeePortal": "Usa estos enlaces para consultar tus tareas asignadas y tus registros de asistencia.",
     "myTasks": "Mis tareas asignadas",
     "myAttendance": "Mi asistencia",
+    "roleDashboard": "Usa el menú para acceder únicamente a los módulos permitidos para tu rol.",
     "earningsPeriod": "Ganancias del Período",
     "estimatedLosses": "Pérdidas Estimadas",
     "netBalance": "Balance Neto",

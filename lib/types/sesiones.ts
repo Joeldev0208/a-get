@@ -19,7 +19,6 @@ export interface Sesion {
 }
 
 export interface SesionInput {
-  usuario_id?: string | null;
   total_inicial?: number;
   observaciones?: string | null;
 }
@@ -32,6 +31,6 @@ export interface SesionCierreInput {
 export interface SesionConUsuario extends Sesion {
   perfiles_usuario?: {
     rol: string;
-    usuarios?: { email: string } | null;
+    email: string | null;
   } | null;
 }

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import styles from "./layout.module.css";
 import { obtenerPerfilActual } from "@/lib/services/empresa";
-import type { RolUsuario } from "@/lib/types/empresa";
+import { tieneAccesoModulo, type ModuloEmpresa, type RolUsuario } from "@/lib/types/empresa";
 import {
   LayoutDashboard,
   Users,
@@ -24,7 +24,7 @@ import { useEffect, useState } from "react";
 interface NavChild {
   href: string;
   labelKey: string;
-  roles?: RolUsuario[];
+  module: ModuloEmpresa;
 }
 
 interface NavSection {
@@ -45,48 +45,48 @@ const navSections: NavSection[] = [
     labelKey: "nav.rrhh",
     icon: Users,
     children: [
-      { href: "/rrhh/empleados", labelKey: "nav.empleados", roles: ["gerente", "rrhh"] },
-      { href: "/rrhh/asistencia", labelKey: "nav.asistencia", roles: ["gerente", "rrhh", "empleado_general"] },
+      { href: "/rrhh/empleados", labelKey: "nav.empleados", module: "empleados" },
+      { href: "/rrhh/asistencia", labelKey: "nav.asistencia", module: "asistencia" },
     ],
   },
   {
     labelKey: "nav.inventario",
     icon: Package,
     children: [
-      { href: "/inventario/productos", labelKey: "nav.productos" },
-      { href: "/inventario/csv", labelKey: "nav.csv" },
+      { href: "/inventario/productos", labelKey: "nav.productos", module: "inventario" },
+      { href: "/inventario/csv", labelKey: "nav.csv", module: "inventario" },
     ],
   },
   {
     labelKey: "nav.ventas",
     icon: ShoppingCart,
     children: [
-      { href: "/ventas/pos", labelKey: "nav.pos" },
-      { href: "/ventas/clientes", labelKey: "nav.clientes" },
-      { href: "/ventas/facturas", labelKey: "nav.facturas" },
-      { href: "/ventas/pagos", labelKey: "nav.pagos" },
+      { href: "/ventas/pos", labelKey: "nav.pos", module: "pos" },
+      { href: "/ventas/clientes", labelKey: "nav.clientes", module: "clientes" },
+      { href: "/ventas/facturas", labelKey: "nav.facturas", module: "facturas" },
+      { href: "/ventas/pagos", labelKey: "nav.pagos", module: "pagos" },
     ],
   },
   {
     labelKey: "nav.sesiones",
     icon: Clock,
     children: [
-      { href: "/sesiones", labelKey: "nav.gestionSesiones" },
+      { href: "/sesiones", labelKey: "nav.gestionSesiones", module: "sesiones" },
     ],
   },
   {
     labelKey: "nav.tareas",
     icon: ClipboardList,
     children: [
-      { href: "/tareas/proyectos", labelKey: "nav.proyectos" },
+      { href: "/tareas/proyectos", labelKey: "nav.proyectos", module: "tareas" },
     ],
   },
   {
     labelKey: "nav.configuracion",
     icon: Settings,
     children: [
-      { href: "/configuracion/empresa", labelKey: "nav.miEmpresa" },
-      { href: "/configuracion/usuarios", labelKey: "nav.usuarios", roles: ["gerente"] },
+      { href: "/configuracion/empresa", labelKey: "nav.miEmpresa", module: "empresa" },
+      { href: "/configuracion/usuarios", labelKey: "nav.usuarios", module: "usuarios" },
     ],
   },
 ];
@@ -129,17 +129,12 @@ export default function Sidebar() {
     return pathname.startsWith(href);
   };
 
-  const visibleSections = (role === "empleado_general"
-    ? navSections.filter((section) =>
-        ["nav.inicio", "nav.rrhh", "nav.tareas"].includes(section.labelKey)
-      )
-    : navSections
-  ).map((section) => ({
+  const visibleSections = navSections.map((section) => ({
     ...section,
     children: section.children.filter(
-      (child) => !child.roles || !role || child.roles.includes(role)
+      (child) => role !== null && tieneAccesoModulo(role, child.module)
     ),
-  }));
+  })).filter((section) => section.href || section.children.length > 0);
 
   return (
     <aside className={styles.sidebar}>

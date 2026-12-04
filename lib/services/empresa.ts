@@ -126,11 +126,10 @@ export async function aprobarPerfilUsuario(
 }
 
 export async function actualizarIdiomaUsuario(perfilId: string, idioma: string): Promise<void> {
-  const { error } = await supabase
-    .from("perfiles_usuario")
-    .update({ idioma })
-    .eq("id", perfilId);
-
+  const { error } = await supabase.rpc("update_my_profile_language", {
+    p_perfil_id: perfilId,
+    p_idioma: idioma,
+  });
   if (error) throw new Error(`Error al actualizar idioma: ${error.message}`);
 }
 
@@ -158,11 +157,9 @@ export async function buscarPerfilActual(): Promise<PerfilUsuario | null> {
     .eq("estado_aprobacion", "aprobado")
     .maybeSingle();
 
-  if (error && error.code !== "PGRST116") {
-    console.error("[buscarPerfilActual] Error:", error);
-  }
+  if (error) throw new Error(`Error al buscar perfil actual: ${error.message}`);
 
-  return data || null;
+  return data;
 }
 
 export async function actualizarEmpresa(id: string, data: Partial<EmpresaInput>): Promise<void> {

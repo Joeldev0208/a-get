@@ -49,7 +49,7 @@ export default function SesionForm({ isOpen, onClose, onSuccess, sesion }: Sesio
       }
 
       if (esApertura) {
-        await abrirSesion(perfil.empresa_id, {
+        await abrirSesion(perfil.empresa_id, perfil.id, {
           total_inicial: Number(totalInicial) || 0,
           observaciones: observaciones.trim() || null,
         });

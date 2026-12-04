@@ -41,7 +41,7 @@ export default function SesionesPage() {
       
       const [sesiones, abierta] = await Promise.all([
         listarSesiones(perfil.empresa_id),
-        obtenerSesionAbierta(perfil.empresa_id),
+        obtenerSesionAbierta(perfil.empresa_id, perfil.id),
       ]);
       setData(sesiones);
       setSesionAbierta(abierta);

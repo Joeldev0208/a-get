@@ -11,6 +11,7 @@ import {
 } from "@/lib/services/rrhh.service";
 import { ServiceError } from "@/lib/services/supabase-service";
 import { obtenerPerfilActual } from "@/lib/services/empresa";
+import { esRolEmpleado, type RolUsuario } from "@/lib/types/empresa";
 import type { AsistenciaConEmpleado, EmpleadoConDepartamento } from "@/lib/types/rrhh";
 import { Download, Upload, Trash2 } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -36,7 +37,7 @@ export default function AsistenciaPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [empresaId, setEmpresaId] = useState<string>("");
-  const [rol, setRol] = useState<string | null>(null);
+  const [rol, setRol] = useState<RolUsuario | null>(null);
 
   // Filtros
   const [fechaFiltro, setFechaFiltro] = useState(new Date().toISOString().split("T")[0]);
@@ -56,7 +57,7 @@ export default function AsistenciaPage() {
       setEmpresaId(perfil.empresa_id);
       setRol(perfil.rol);
 
-      if (perfil.rol === "empleado_general") {
+      if (esRolEmpleado(perfil.rol)) {
         setData(await listarMiAsistencia());
         setEmpleados([]);
         return;
@@ -156,7 +157,7 @@ export default function AsistenciaPage() {
     <div>
       <PageHeader
         title={t("rrhh.asistencia")}
-        actions={rol === "empleado_general" ? undefined : (
+        actions={rol && esRolEmpleado(rol) ? undefined : (
           <div className="flex items-center gap-2">
             <button onClick={exportarAsistencia} className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50">
               <Download size={14} />
@@ -182,7 +183,7 @@ export default function AsistenciaPage() {
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none"
           />
         </div>
-        {rol !== "empleado_general" && <div className="flex-1">
+        {(!rol || !esRolEmpleado(rol)) && <div className="flex-1">
           <label className="block text-sm font-medium text-gray-700 mb-1">{t("rrhh.employeeName")}</label>
           <select
             value={empleadoFiltro}
@@ -213,7 +214,7 @@ export default function AsistenciaPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t("common.status")}</th>
                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Entry</th>
                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Exit</th>
-                {rol !== "empleado_general" && (
+                {(!rol || !esRolEmpleado(rol)) && (
                   <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">{t("common.actions")}</th>
                 )}
               </tr>
@@ -241,7 +242,7 @@ export default function AsistenciaPage() {
                   <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                     {asist.hora_salida || t("common.none")}
                   </td>
-                  {rol !== "empleado_general" && (
+                  {(!rol || !esRolEmpleado(rol)) && (
                     <td className="whitespace-nowrap px-6 py-4 text-right text-sm">
                       <button
                         onClick={() => handleEliminar(asist.id)}
@@ -258,7 +259,7 @@ export default function AsistenciaPage() {
         </div>
       )}
 
-      {rol !== "empleado_general" && (
+      {(!rol || !esRolEmpleado(rol)) && (
         <ConfirmDialog
           isOpen={confirmOpen}
           onClose={() => { setConfirmOpen(false); setAsistenciaToDelete(null); }}
