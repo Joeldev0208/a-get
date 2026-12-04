@@ -189,18 +189,3 @@ export async function unirseAEmpresa(codigo: string, userId: string): Promise<Pe
   return perfil;
 }
 
-export async function buscarSolicitudPendiente(): Promise<PerfilUsuario | null> {
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError) throw new Error(`Error al obtener usuario: ${userError.message}`);
-  if (!user) return null;
-
-  const { data, error } = await supabase
-    .from("perfiles_usuario")
-    .select("*, empresas(nombre, codigo_unico)")
-    .eq("user_id", user.id)
-    .eq("estado_aprobacion", "pendiente")
-    .maybeSingle();
-
-  if (error) throw new Error(`Error al consultar solicitud: ${error.message}`);
-  return data;
-}

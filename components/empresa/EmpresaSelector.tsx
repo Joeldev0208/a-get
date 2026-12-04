@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Building2, KeyRound, ArrowRight } from "lucide-react";
 import { useAuth } from "@/components/ui/AuthProvider";
 import {
-  buscarSolicitudPendiente,
   buscarPerfilActual,
   crearEmpresa,
   crearPerfil,
@@ -24,7 +23,6 @@ export default function EmpresaSelector() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [modo, setModo] = useState<Modo>("unirse");
-  const [pendingApproval, setPendingApproval] = useState(false);
 
   // Campos
   const [codigoEmpresa, setCodigoEmpresa] = useState("");
@@ -65,9 +63,7 @@ export default function EmpresaSelector() {
         const perfil = await buscarPerfilActual();
         if (perfil) {
           router.push("/inicio");
-          return;
         }
-        setPendingApproval(Boolean(await buscarSolicitudPendiente()));
       } catch (err) {
         console.error("Error al verificar perfil:", err);
       }
@@ -91,9 +87,16 @@ export default function EmpresaSelector() {
     try {
       const codigo = codigoEmpresa.trim().toUpperCase();
       await unirseAEmpresa(codigo, user.id);
-      setPendingApproval(true);
+      router.replace("/inicio");
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("empresaSelector.errorJoin"));
+      const message = err instanceof Error ? err.message : "";
+      setError(
+        message.includes("Código de empresa inválido")
+          ? t("empresaSelector.invalidCode")
+          : message.includes("perfil está inactivo")
+            ? t("empresaSelector.profileInactive")
+          : message || t("empresaSelector.errorJoin")
+      );
     } finally {
       setLoading(false);
     }
@@ -166,11 +169,7 @@ export default function EmpresaSelector() {
           )}
 
           {/* Formulario */}
-          {pendingApproval ? (
-            <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-              <p className="text-sm text-amber-900">{t("empresaSelector.pendingApproval")}</p>
-            </div>
-          ) : modo === "unirse" ? (
+          {modo === "unirse" ? (
             <form onSubmit={handleUnirse} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">

@@ -282,7 +282,7 @@
   },
   "empresaSelector": {
     "welcome": "Welcome to AGET",
-    "joinInstruction": "Enter your company code to get started",
+    "joinInstruction": "Enter your company's code to join as an employee.",
     "createInstruction": "Create a new company for your organization",
     "companyCode": "Company Code",
     "companyCodePlaceholder": "AGET-XXXXXX",
@@ -294,7 +294,8 @@
     "createCompany": "Create Company",
     "demoError": "Could not set up the demo environment. Try creating or joining a company manually.",
     "profileCreated": "Profile created but could not be verified. Try signing in again.",
-    "pendingApproval": "Your request was sent to the company manager. You can access the company after they assign your name and role.",
+    "invalidCode": "This code does not match a company. Check that it is the current code and try again.",
+    "profileInactive": "This profile is inactive. Contact the company manager.",
     "companyCreated": "Company created but the profile could not be verified. Try signing in again.",
     "errorJoin": "Error joining the company",
     "errorCreate": "Error creating the company",

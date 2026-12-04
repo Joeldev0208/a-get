@@ -282,7 +282,7 @@
   },
   "empresaSelector": {
     "welcome": "Bienvenido a AGET",
-    "joinInstruction": "Ingresa el código de tu empresa para comenzar",
+    "joinInstruction": "Ingresa el código de tu empresa para unirte como empleado.",
     "createInstruction": "Crea una empresa nueva para tu organización",
     "companyCode": "Código de empresa",
     "companyCodePlaceholder": "AGET-XXXXXX",
@@ -294,7 +294,8 @@
     "createCompany": "Crear empresa",
     "demoError": "No se pudo configurar el entorno de demostración. Intenta crear o unirte a una empresa manualmente.",
     "profileCreated": "Perfil creado pero no se pudo verificar. Intenta iniciar sesión de nuevo.",
-    "pendingApproval": "Tu solicitud fue enviada al gerente de la empresa. Podrás acceder cuando te asignen un nombre y un rol.",
+    "invalidCode": "El código no corresponde a una empresa. Verifica que sea el código vigente y vuelve a intentarlo.",
+    "profileInactive": "Este perfil está inactivo. Contacta al gerente de la empresa.",
     "companyCreated": "Empresa creada pero el perfil no se pudo verificar. Intenta iniciar sesión de nuevo.",
     "errorJoin": "Error al unirse a la empresa",
     "errorCreate": "Error al crear la empresa",
