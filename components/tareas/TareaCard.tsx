@@ -23,10 +23,9 @@ interface TareaCardProps {
   tarea: TareaConAsignado;
   onEdit?: (tarea: TareaConAsignado) => void;
   onDelete?: (tareaId: string) => void;
-  readOnly?: boolean;
 }
 
-export default function TareaCard({ tarea, onEdit, onDelete, readOnly = false }: TareaCardProps) {
+export default function TareaCard({ tarea, onEdit, onDelete }: TareaCardProps) {
   const {
     attributes,
     listeners,
@@ -37,7 +36,6 @@ export default function TareaCard({ tarea, onEdit, onDelete, readOnly = false }:
   } = useSortable({
     id: tarea.id,
     data: { type: "tarea", tarea },
-    disabled: readOnly,
   });
 
   const style = {
@@ -55,21 +53,17 @@ export default function TareaCard({ tarea, onEdit, onDelete, readOnly = false }:
       } ${isDragging ? "shadow-lg" : ""}`}
     >
       <div className="flex items-start gap-2">
-        {!readOnly && <button
+        <button
           {...attributes}
           {...listeners}
           className="mt-0.5 cursor-grab text-gray-300 hover:text-gray-500"
         >
           <GripVertical size={14} />
-        </button>}
+        </button>
         <div className="min-w-0 flex-1">
-          {readOnly ? (
+          <button onClick={() => onEdit?.(tarea)} className="w-full text-left">
             <p className="text-sm font-medium text-gray-900 truncate">{tarea.titulo}</p>
-          ) : (
-            <button onClick={() => onEdit?.(tarea)} className="w-full text-left">
-              <p className="text-sm font-medium text-gray-900 truncate">{tarea.titulo}</p>
-            </button>
-          )}
+          </button>
           {tarea.descripcion && (
             <p className="mt-0.5 text-xs text-gray-500 line-clamp-2">{tarea.descripcion}</p>
           )}

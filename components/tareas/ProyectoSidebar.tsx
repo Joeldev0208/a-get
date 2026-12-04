@@ -11,7 +11,6 @@ interface ProyectoSidebarProps {
   onNew: () => void;
   onEdit?: (proyecto: Proyecto) => void;
   onDelete?: (id: string) => void;
-  readOnly?: boolean;
 }
 
 const estadoColors: Record<string, string> = {
@@ -21,7 +20,7 @@ const estadoColors: Record<string, string> = {
   cancelado: "bg-red-500",
 };
 
-export default function ProyectoSidebar({ proyectos, selectedId, onSelect, onNew, onEdit, onDelete, readOnly = false }: ProyectoSidebarProps) {
+export default function ProyectoSidebar({ proyectos, selectedId, onSelect, onNew, onEdit, onDelete }: ProyectoSidebarProps) {
   const [search, setSearch] = useState("");
 
   const filtered = proyectos.filter((p) =>
@@ -37,15 +36,13 @@ export default function ProyectoSidebar({ proyectos, selectedId, onSelect, onNew
             <FolderKanban size={16} className="text-blue-600" />
             Proyectos
           </h3>
-          {!readOnly && (
-            <button
-              onClick={onNew}
-              className="rounded-md bg-blue-600 p-1.5 text-white hover:bg-blue-700"
-              title="Nuevo proyecto"
-            >
-              <Plus size={14} />
-            </button>
-          )}
+          <button
+            onClick={onNew}
+            className="rounded-md bg-blue-600 p-1.5 text-white hover:bg-blue-700"
+            title="Nuevo proyecto"
+          >
+            <Plus size={14} />
+          </button>
         </div>
         <div className="relative">
           <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -91,7 +88,7 @@ export default function ProyectoSidebar({ proyectos, selectedId, onSelect, onNew
                     )}
                   </div>
                 </button>
-                {!readOnly && <div className="absolute right-2 top-2 hidden gap-0.5 group-hover:flex">
+                <div className="absolute right-2 top-2 hidden gap-0.5 group-hover:flex">
                   {onEdit && (
                     <button
                       onClick={(e) => { e.stopPropagation(); onEdit(p); }}
@@ -110,7 +107,7 @@ export default function ProyectoSidebar({ proyectos, selectedId, onSelect, onNew
                       <Trash2 size={12} />
                     </button>
                   )}
-                </div>}
+                </div>
               </div>
             ))}
           </div>

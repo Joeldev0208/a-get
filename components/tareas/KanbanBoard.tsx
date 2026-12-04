@@ -30,7 +30,6 @@ interface KanbanBoardProps {
   onEditarTarea?: (tarea: TareaConAsignado) => void;
   onEliminarTarea?: (tareaId: string) => void;
   loading?: boolean;
-  readOnly?: boolean;
 }
 
 const COLUMNAS: { id: ColumnaKanban; color: string }[] = [
@@ -61,7 +60,7 @@ function KanbanColumn({
   );
 }
 
-export default function KanbanBoard({ tareas, proyectoId, onMoverTarea, onNuevaTarea, onEditarTarea, onEliminarTarea, loading, readOnly = false }: KanbanBoardProps) {
+export default function KanbanBoard({ tareas, proyectoId, onMoverTarea, onNuevaTarea, onEditarTarea, onEliminarTarea, loading }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const { t, i18n: i18nInstance } = useTranslation();
 
@@ -88,7 +87,6 @@ export default function KanbanBoard({ tareas, proyectoId, onMoverTarea, onNuevaT
 
   const handleDragEnd = async (event: DragEndEvent) => {
     setActiveId(null);
-    if (readOnly) return;
     const { active, over } = event;
     if (!over) return;
 
@@ -132,15 +130,13 @@ export default function KanbanBoard({ tareas, proyectoId, onMoverTarea, onNuevaT
     <div>
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-700">{t("tareas.kanban")}</h3>
-        {!readOnly && (
-          <button
-            onClick={onNuevaTarea}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
-          >
-            <Plus size={14} />
-            {t("tareas.addTask")}
-          </button>
-        )}
+        <button
+          onClick={onNuevaTarea}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+        >
+          <Plus size={14} />
+          {t("tareas.addTask")}
+        </button>
       </div>
 
       {loading ? (
@@ -180,7 +176,7 @@ export default function KanbanBoard({ tareas, proyectoId, onMoverTarea, onNuevaT
                         </div>
                       ) : (
                         items.map((tarea) => (
-                          <TareaCard key={tarea.id} tarea={tarea} onEdit={onEditarTarea} onDelete={onEliminarTarea} readOnly={readOnly} />
+                          <TareaCard key={tarea.id} tarea={tarea} onEdit={onEditarTarea} onDelete={onEliminarTarea} />
                         ))
                       )}
                     </SortableContext>
@@ -193,7 +189,7 @@ export default function KanbanBoard({ tareas, proyectoId, onMoverTarea, onNuevaT
           <DragOverlay>
             {activeTarea ? (
             <div className="opacity-80">
-                <TareaCard tarea={activeTarea} onEdit={onEditarTarea} onDelete={onEliminarTarea} readOnly={readOnly} />
+                <TareaCard tarea={activeTarea} onEdit={onEditarTarea} onDelete={onEliminarTarea} />
               </div>
             ) : null}
           </DragOverlay>

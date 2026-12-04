@@ -258,21 +258,13 @@
     "onlyManager": "Solo los usuarios con rol {role} pueden modificar roles.",
     "clickRole": "Haz clic en el rol de un usuario para cambiarlo",
     "noName": "Sin nombre",
-    "pendingApprovals": "{{count}} solicitud(es) de acceso requieren aprobación del gerente.",
-    "pending": "Pendiente de aprobación",
-    "approvalName": "Nombre completo del empleado",
-    "approvalNameRequired": "Escribe el nombre del empleado antes de aprobar el acceso.",
-    "approve": "Aprobar acceso",
     "roles": {
       "gerente": "Gerente",
-      "contabilidad": "Contabilidad",
-      "ventas": "Ventas",
-      "contador": "Contador (rol anterior)",
-      "cajero_vendedor": "Cajero / vendedor (rol anterior)",
+      "contador": "Contador",
+      "cajero_vendedor": "Cajero / vendedor",
       "inventario": "Inventario",
       "rrhh": "RR.HH.",
-      "empleado": "Empleado",
-      "empleado_general": "Empleado general (rol anterior)"
+      "empleado_general": "Empleado general"
     }
   },
   "language": {
@@ -310,10 +302,6 @@
       "registered": "registrados"
     },
     "salesAnalysis": "Análisis de Ventas",
-    "employeePortal": "Usa estos enlaces para consultar tus tareas asignadas y tus registros de asistencia.",
-    "myTasks": "Mis tareas asignadas",
-    "myAttendance": "Mi asistencia",
-    "roleDashboard": "Usa el menú para acceder únicamente a los módulos permitidos para tu rol.",
     "earningsPeriod": "Ganancias del Período",
     "estimatedLosses": "Pérdidas Estimadas",
     "netBalance": "Balance Neto",

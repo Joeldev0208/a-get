@@ -9,7 +9,7 @@ import ErrorBox from "@/components/ui/ErrorBox";
 import { ServiceError } from "@/lib/services/supabase-service";
 import { obtenerPerfilActual, actualizarEmpresa, obtenerEmpresa, listarPerfiles, actualizarRol } from "@/lib/services/empresa";
 import { getRolesLabels, type Empresa, type PerfilUsuario, type RolUsuario } from "@/lib/types/empresa";
-import { Save, Building2, Users, ShieldCheck } from "lucide-react";
+import { Save, Building2, Users } from "lucide-react";
 
 export default function EmpresaPage() {
   const { t, i18n } = useTranslation();
@@ -55,7 +55,7 @@ export default function EmpresaPage() {
       }
 
       setEmpresa(empresaData);
-      setPerfiles(perfilesData.filter((item) => item.estado_aprobacion === "aprobado"));
+      setPerfiles(perfilesData);
       setNombre(empresaData.nombre);
     } catch (err) {
       setError(err instanceof Error ? err : new ServiceError("UNKNOWN", t("configuracion.errorSave")));

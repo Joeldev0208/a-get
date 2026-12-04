@@ -7,7 +7,6 @@ import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
 import styles from "@/components/layout/layout.module.css";
 import { buscarPerfilActual } from "@/lib/services/empresa";
-import { puedeAccederRuta } from "@/lib/types/empresa";
 import Loading from "@/components/ui/Loading";
 
 const pageTitleKeys: Record<string, string> = {
@@ -50,10 +49,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         const perfil = await buscarPerfilActual();
         if (!perfil) {
           router.replace("/login");
-          return;
-        }
-        if (!puedeAccederRuta(perfil.rol, pathname)) {
-          router.replace("/inicio");
           return;
         }
       } catch (err) {
