@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import styles from "./layout.module.css";
+import { obtenerPerfilActual } from "@/lib/services/empresa";
+import type { RolUsuario } from "@/lib/types/empresa";
 import {
   LayoutDashboard,
   Users,
@@ -17,11 +19,12 @@ import {
   ChevronRight,
   Clock,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface NavChild {
   href: string;
   labelKey: string;
+  roles?: RolUsuario[];
 }
 
 interface NavSection {
@@ -42,7 +45,8 @@ const navSections: NavSection[] = [
     labelKey: "nav.rrhh",
     icon: Users,
     children: [
-      { href: "/rrhh/empleados", labelKey: "nav.empleados" },
+      { href: "/rrhh/empleados", labelKey: "nav.empleados", roles: ["gerente", "rrhh"] },
+      { href: "/rrhh/asistencia", labelKey: "nav.asistencia", roles: ["gerente", "rrhh", "empleado_general"] },
     ],
   },
   {
@@ -82,6 +86,7 @@ const navSections: NavSection[] = [
     icon: Settings,
     children: [
       { href: "/configuracion/empresa", labelKey: "nav.miEmpresa" },
+      { href: "/configuracion/usuarios", labelKey: "nav.usuarios", roles: ["gerente"] },
     ],
   },
 ];
@@ -89,6 +94,7 @@ const navSections: NavSection[] = [
 export default function Sidebar() {
   const { t } = useTranslation();
   const pathname = usePathname();
+  const [role, setRole] = useState<RolUsuario | null>(null);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
     const expanded: Record<string, boolean> = {};
     navSections.forEach((section) => {
@@ -97,6 +103,20 @@ export default function Sidebar() {
     });
     return expanded;
   });
+
+  useEffect(() => {
+    let active = true;
+    obtenerPerfilActual()
+      .then((perfil) => {
+        if (active) setRole(perfil?.rol ?? null);
+      })
+      .catch((error) => {
+        console.error("Error loading sidebar role:", error);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const toggleSection = (labelKey: string) => {
     setExpandedSections((prev) => ({ ...prev, [labelKey]: !prev[labelKey] }));
@@ -108,6 +128,18 @@ export default function Sidebar() {
     }
     return pathname.startsWith(href);
   };
+
+  const visibleSections = (role === "empleado_general"
+    ? navSections.filter((section) =>
+        ["nav.inicio", "nav.rrhh", "nav.tareas"].includes(section.labelKey)
+      )
+    : navSections
+  ).map((section) => ({
+    ...section,
+    children: section.children.filter(
+      (child) => !child.roles || !role || child.roles.includes(role)
+    ),
+  }));
 
   return (
     <aside className={styles.sidebar}>
@@ -122,7 +154,7 @@ export default function Sidebar() {
         <span>AGET</span>
       </div>
       <nav className={styles.sidebarNav}>
-        {navSections.map((section) => {
+        {visibleSections.map((section) => {
           const hasChildren = section.children.length > 0;
           const isExpanded = expandedSections[section.labelKey] ?? hasChildren;
 

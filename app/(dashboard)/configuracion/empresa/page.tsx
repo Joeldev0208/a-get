@@ -18,6 +18,7 @@ export default function EmpresaPage() {
   const [perfiles, setPerfiles] = useState<PerfilUsuario[]>([]);
   const [nombre, setNombre] = useState("");
   const [miRol, setMiRol] = useState<RolUsuario | null>(null);
+  const [miPerfilId, setMiPerfilId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -36,6 +37,7 @@ export default function EmpresaPage() {
       }
 
       setMiRol(perfil.rol);
+      setMiPerfilId(perfil.id);
 
       if (!perfil.empresa_id) {
         setError(new ServiceError("NO_EMPRESA", t("configuracion.noCompany")));
@@ -53,7 +55,7 @@ export default function EmpresaPage() {
       }
 
       setEmpresa(empresaData);
-      setPerfiles(perfilesData);
+      setPerfiles(perfilesData.filter((item) => item.estado_aprobacion === "aprobado"));
       setNombre(empresaData.nombre);
     } catch (err) {
       setError(err instanceof Error ? err : new ServiceError("UNKNOWN", t("configuracion.errorSave")));
@@ -87,8 +89,13 @@ export default function EmpresaPage() {
   }
 
   async function handleChangeRol(perfilId: string, rol: string) {
-    await actualizarRol(perfilId, rol as RolUsuario);
-    loadData();
+    try {
+      setSaveError(null);
+      await actualizarRol(perfilId, rol as RolUsuario);
+      await loadData();
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : t("common.unexpected"));
+    }
   }
 
   const dateLocale = (i18n.language ?? "es") === "en" ? "en" : "es";
@@ -236,6 +243,7 @@ export default function EmpresaPage() {
                             <select
                               value={p.rol}
                               onChange={(e) => handleChangeRol(p.id, e.target.value)}
+                              disabled={p.id === miPerfilId}
                               className="rounded-lg border border-gray-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none"
                             >
                               {Object.entries(rolesLabels).map(([key, label]) => (

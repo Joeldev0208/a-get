@@ -12,6 +12,8 @@ export type RolUsuario =
   | "rrhh"
   | "empleado_general";
 
+export type EstadoAprobacion = "pendiente" | "aprobado";
+
 export interface Empresa {
   id: string;
   nombre: string;
@@ -30,7 +32,9 @@ export interface PerfilUsuario {
   empresa_id: string;
   rol: RolUsuario;
   activo: boolean;
+  email?: string | null;
   nombre?: string;
+  estado_aprobacion: EstadoAprobacion;
   idioma?: string;
   created_at: string;
   updated_at: string;
@@ -42,6 +46,7 @@ export interface PerfilUsuarioInput {
   empresa_id: string;
   rol: RolUsuario;
   activo?: boolean;
+  email?: string | null;
   nombre?: string;
 }
 

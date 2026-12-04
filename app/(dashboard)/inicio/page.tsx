@@ -95,6 +95,7 @@ export default function InicioPage() {
   const [stats, setStats] = useState<Estadisticas | null>(null);
   const [analisis, setAnalisis] = useState<AnalisisVentas | null>(null);
   const [empresaId, setEmpresaId] = useState<string | null>(null);
+  const [rol, setRol] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -127,6 +128,12 @@ export default function InicioPage() {
         if (!mounted) return;
 
         setEmpresaId(perfil.empresa_id);
+        setRol(perfil.rol);
+        if (perfil.rol === "empleado_general") {
+          setLoading(false);
+          return;
+        }
+
         const { stats, analisis } = await obtenerDatos(supabase, perfil.empresa_id);
         if (mounted) {
           setStats(stats);
@@ -147,6 +154,24 @@ export default function InicioPage() {
 
   if (loading) return <Loading />;
   if (error) return <div className="p-8 text-center text-red-600">{error.message}</div>;
+  if (rol === "empleado_general") {
+    return (
+      <div>
+        <PageHeader title={t("dashboard.inicio")} />
+        <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50 p-6 text-sm text-blue-900">
+          {t("inicio.employeePortal")}
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/tareas/proyectos" className="font-semibold underline">
+              {t("inicio.myTasks")}
+            </Link>
+            <Link href="/rrhh/asistencia" className="font-semibold underline">
+              {t("inicio.myAttendance")}
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (!stats || !analisis || !empresaId) return <div className="p-8 text-center text-gray-500">{t("inicio.noProfile")}</div>;
 
   const cards = [

@@ -43,6 +43,7 @@
     "inicio": "Inicio",
     "rrhh": "RR.HH.",
     "empleados": "Empleados",
+    "asistencia": "Mi asistencia",
     "departamentos": "Departamentos",
     "asistencia": "Asistencia",
     "inventario": "Inventario",
@@ -257,6 +258,11 @@
     "onlyManager": "Solo los usuarios con rol {role} pueden modificar roles.",
     "clickRole": "Haz clic en el rol de un usuario para cambiarlo",
     "noName": "Sin nombre",
+    "pendingApprovals": "{{count}} solicitud(es) de acceso requieren aprobación del gerente.",
+    "pending": "Pendiente de aprobación",
+    "approvalName": "Nombre completo del empleado",
+    "approvalNameRequired": "Escribe el nombre del empleado antes de aprobar el acceso.",
+    "approve": "Aprobar acceso",
     "roles": {
       "gerente": "Gerente",
       "contador": "Contador",
@@ -285,6 +291,7 @@
     "createCompany": "Crear empresa",
     "demoError": "No se pudo configurar el entorno de demostración. Intenta crear o unirte a una empresa manualmente.",
     "profileCreated": "Perfil creado pero no se pudo verificar. Intenta iniciar sesión de nuevo.",
+    "pendingApproval": "Tu solicitud fue enviada al gerente de la empresa. Podrás acceder cuando te asignen un nombre y un rol.",
     "companyCreated": "Empresa creada pero el perfil no se pudo verificar. Intenta iniciar sesión de nuevo.",
     "errorJoin": "Error al unirse a la empresa",
     "errorCreate": "Error al crear la empresa",
@@ -299,6 +306,9 @@
       "registered": "registrados"
     },
     "salesAnalysis": "Análisis de Ventas",
+    "employeePortal": "Usa estos enlaces para consultar tus tareas asignadas y tus registros de asistencia.",
+    "myTasks": "Mis tareas asignadas",
+    "myAttendance": "Mi asistencia",
     "earningsPeriod": "Ganancias del Período",
     "estimatedLosses": "Pérdidas Estimadas",
     "netBalance": "Balance Neto",
@@ -342,7 +352,8 @@
       "tareas": "Tareas",
       "kanban": "Tablero Kanban",
       "configuracion": "Configuración",
-      "miEmpresa": "Mi Empresa"
+      "miEmpresa": "Mi Empresa",
+      "usuarios": "Usuarios y roles"
     },
     "inicio": {
       "title": "Inicio",

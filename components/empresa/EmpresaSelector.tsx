@@ -6,14 +6,13 @@ import { useRouter } from "next/navigation";
 import { Building2, KeyRound, ArrowRight } from "lucide-react";
 import { useAuth } from "@/components/ui/AuthProvider";
 import {
+  buscarSolicitudPendiente,
   buscarPerfilActual,
   crearEmpresa,
+  crearPerfil,
   unirseAEmpresa,
-  obtenerEmpresaPorCodigo,
 } from "@/lib/services/empresa";
 import { seedDemoData } from "@/lib/services/demo.service";
-
-const CODIGO_EMPRESA_DEMO = "DEMO2026";
 
 type Modo = "unirse" | "crear";
 
@@ -25,6 +24,7 @@ export default function EmpresaSelector() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [modo, setModo] = useState<Modo>("unirse");
+  const [pendingApproval, setPendingApproval] = useState(false);
 
   // Campos
   const [codigoEmpresa, setCodigoEmpresa] = useState("");
@@ -38,11 +38,15 @@ export default function EmpresaSelector() {
       // Demo mode: auto-enter demo empresa with predetermined data
       if (sessionStorage.getItem("demo_mode") === "true") {
         try {
-          let empresa = await obtenerEmpresaPorCodigo(CODIGO_EMPRESA_DEMO);
-          if (!empresa) {
-            empresa = await crearEmpresa({ nombre: "Empresa Demo" });
-          }
-          await unirseAEmpresa(CODIGO_EMPRESA_DEMO, user.id);
+          const empresa = await crearEmpresa({ nombre: "Empresa Demo" });
+          await crearPerfil({
+            user_id: user.id,
+            empresa_id: empresa.id,
+            rol: "gerente",
+            activo: true,
+            nombre: user.email || `Usuario ${user.id.slice(0, 8)}`,
+            email: user.email,
+          });
           await seedDemoData(empresa.id);
           sessionStorage.removeItem("demo_mode");
           router.push("/inicio");
@@ -61,7 +65,9 @@ export default function EmpresaSelector() {
         const perfil = await buscarPerfilActual();
         if (perfil) {
           router.push("/inicio");
+          return;
         }
+        setPendingApproval(Boolean(await buscarSolicitudPendiente()));
       } catch (err) {
         console.error("Error al verificar perfil:", err);
       }
@@ -85,14 +91,7 @@ export default function EmpresaSelector() {
     try {
       const codigo = codigoEmpresa.trim().toUpperCase();
       await unirseAEmpresa(codigo, user.id);
-
-      const perfil = await buscarPerfilActual();
-      if (!perfil) {
-        setError(t("empresaSelector.profileCreated"));
-        return;
-      }
-
-      router.push("/inicio");
+      setPendingApproval(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("empresaSelector.errorJoin"));
     } finally {
@@ -167,7 +166,11 @@ export default function EmpresaSelector() {
           )}
 
           {/* Formulario */}
-          {modo === "unirse" ? (
+          {pendingApproval ? (
+            <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+              <p className="text-sm text-amber-900">{t("empresaSelector.pendingApproval")}</p>
+            </div>
+          ) : modo === "unirse" ? (
             <form onSubmit={handleUnirse} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">

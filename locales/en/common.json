@@ -43,6 +43,7 @@
     "inicio": "Home",
     "rrhh": "HR",
     "empleados": "Employees",
+    "asistencia": "My attendance",
     "departamentos": "Departments",
     "asistencia": "Attendance",
     "inventario": "Inventory",
@@ -257,6 +258,11 @@
     "onlyManager": "Only users with role {role} can modify roles.",
     "clickRole": "Click on a user's role to change it",
     "noName": "No name",
+    "pendingApprovals": "{{count}} access request(s) need manager approval.",
+    "pending": "Awaiting approval",
+    "approvalName": "Employee's full name",
+    "approvalNameRequired": "Enter the employee's name before approving access.",
+    "approve": "Approve access",
     "roles": {
       "gerente": "Manager",
       "contador": "Accountant",
@@ -285,6 +291,7 @@
     "createCompany": "Create Company",
     "demoError": "Could not set up the demo environment. Try creating or joining a company manually.",
     "profileCreated": "Profile created but could not be verified. Try signing in again.",
+    "pendingApproval": "Your request was sent to the company manager. You can access the company after they assign your name and role.",
     "companyCreated": "Company created but the profile could not be verified. Try signing in again.",
     "errorJoin": "Error joining the company",
     "errorCreate": "Error creating the company",
@@ -299,6 +306,9 @@
       "registered": "registered"
     },
     "salesAnalysis": "Sales Analysis",
+    "employeePortal": "Use these links to view your assigned tasks and your attendance records.",
+    "myTasks": "My assigned tasks",
+    "myAttendance": "My attendance",
     "earningsPeriod": "Earnings for the Period",
     "estimatedLosses": "Estimated Losses",
     "netBalance": "Net Balance",
@@ -340,7 +350,8 @@
       "tareas": "Tasks",
       "kanban": "Kanban Board",
       "configuracion": "Settings",
-      "miEmpresa": "My Company"
+      "miEmpresa": "My Company",
+      "usuarios": "Users & Roles"
     },
     "inicio": {
       "title": "Home",
