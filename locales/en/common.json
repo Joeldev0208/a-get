@@ -258,13 +258,21 @@
     "onlyManager": "Only users with role {role} can modify roles.",
     "clickRole": "Click on a user's role to change it",
     "noName": "No name",
+    "pendingApprovals": "{{count}} access request(s) need manager approval.",
+    "pending": "Awaiting approval",
+    "approvalName": "Employee's full name",
+    "approvalNameRequired": "Enter the employee's name before approving access.",
+    "approve": "Approve access",
     "roles": {
       "gerente": "Manager",
-      "contador": "Accountant",
-      "cajero_vendedor": "Cashier / salesperson",
+      "contabilidad": "Accounting",
+      "ventas": "Sales",
+      "contador": "Accountant (legacy role)",
+      "cajero_vendedor": "Cashier / salesperson (legacy role)",
       "inventario": "Inventory",
       "rrhh": "HR",
-      "empleado_general": "General employee"
+      "empleado": "Employee",
+      "empleado_general": "General employee (legacy role)"
     }
   },
   "language": {
@@ -302,6 +310,10 @@
       "registered": "registered"
     },
     "salesAnalysis": "Sales Analysis",
+    "employeePortal": "Use these links to view your assigned tasks and your attendance records.",
+    "myTasks": "My assigned tasks",
+    "myAttendance": "My attendance",
+    "roleDashboard": "Use the menu to access only the modules allowed for your role.",
     "earningsPeriod": "Earnings for the Period",
     "estimatedLosses": "Estimated Losses",
     "netBalance": "Net Balance",

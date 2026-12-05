@@ -112,6 +112,19 @@ export async function actualizarRol(perfilId: string, rol: RolUsuario): Promise<
   if (error) throw new Error(`Error al actualizar rol: ${error.message}`);
 }
 
+export async function aprobarPerfilUsuario(
+  perfilId: string,
+  nombre: string,
+  rol: RolUsuario
+): Promise<void> {
+  const { error } = await supabase.rpc("approve_company_profile", {
+    p_perfil_id: perfilId,
+    p_nombre: nombre.trim(),
+    p_rol: rol,
+  });
+  if (error) throw new Error(`Error al aprobar perfil: ${error.message}`);
+}
+
 export async function actualizarIdiomaUsuario(perfilId: string, idioma: string): Promise<void> {
   const { error } = await supabase.rpc("update_my_profile_language", {
     p_perfil_id: perfilId,

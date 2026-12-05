@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import PageHeader from "@/components/layout/PageHeader";
 import {
+  aprobarPerfilUsuario,
   actualizarRol,
   listarPerfiles,
   obtenerPerfilActual,
@@ -15,6 +16,9 @@ export default function UsuariosPage() {
   const rolesLabels = getRolesLabels(t);
   const [perfiles, setPerfiles] = useState<PerfilUsuario[]>([]);
   const [miRol, setMiRol] = useState<RolUsuario | null>(null);
+  const [miPerfilId, setMiPerfilId] = useState<string | null>(null);
+  const [nombresPendientes, setNombresPendientes] = useState<Record<string, string>>({});
+  const [rolesPendientes, setRolesPendientes] = useState<Record<string, RolUsuario>>({});
   const [actionError, setActionError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,6 +29,7 @@ export default function UsuariosPage() {
       const perfil = await obtenerPerfilActual();
       if (!perfil) return;
       setMiRol(perfil.rol);
+      setMiPerfilId(perfil.id);
       setPerfiles(await listarPerfiles(perfil.empresa_id));
     } catch (err) {
       setActionError(err instanceof Error ? err.message : t("common.unexpected"));
@@ -43,9 +48,33 @@ export default function UsuariosPage() {
     }
   }
 
+  async function handleApprove(perfilId: string) {
+    const nombre = nombresPendientes[perfilId]?.trim();
+    const perfil = perfiles.find((item) => item.id === perfilId);
+    if (!perfil || !nombre) {
+      setActionError(t("configuracion.approvalNameRequired"));
+      return;
+    }
+
+    try {
+      setActionError(null);
+      await aprobarPerfilUsuario(
+        perfilId,
+        nombre,
+        rolesPendientes[perfilId] ?? perfil.rol
+      );
+      await loadData();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : t("common.unexpected"));
+    }
+  }
+
   if (loading) return <div className="p-8 text-center">{t("common.loading")}</div>;
 
   const isGerente = miRol === "gerente";
+  const perfilesPendientes = perfiles.filter(
+    (perfil) => perfil.estado_aprobacion === "pendiente"
+  );
 
   return (
     <div>
@@ -54,6 +83,12 @@ export default function UsuariosPage() {
       {actionError && (
         <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {actionError}
+        </div>
+      )}
+
+      {isGerente && perfilesPendientes.length > 0 && (
+        <div role="status" className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          {t("configuracion.pendingApprovals", { count: perfilesPendientes.length })}
         </div>
       )}
 
@@ -77,14 +112,46 @@ export default function UsuariosPage() {
           <tbody>
             {perfiles.map((p) => (
               <tr key={p.id}>
-                <td className="text-sm">{p.nombre || t("configuracion.noName")}</td>
+              <td className="text-sm">
+                {isGerente && p.estado_aprobacion === "pendiente" ? (
+                  <div className="space-y-2">
+                    <div>{p.email || p.nombre || t("configuracion.noName")}</div>
+                    <input
+                      className="input text-sm"
+                      value={nombresPendientes[p.id] ?? ""}
+                      onChange={(event) =>
+                        setNombresPendientes((current) => ({
+                          ...current,
+                          [p.id]: event.target.value,
+                        }))
+                      }
+                      placeholder={t("configuracion.approvalName")}
+                      aria-label={t("configuracion.approvalName")}
+                    />
+                  </div>
+                ) : (
+                  p.nombre || t("configuracion.noName")
+                )}
+              </td>
                 <td>{p.empresas?.nombre || t("common.none")}</td>
                 <td>
                   {isGerente ? (
                     <select
                       className="input text-sm py-1"
-                      value={p.rol}
-                      onChange={(e) => handleChangeRol(p.id, e.target.value)}
+                    disabled={p.id === miPerfilId}
+                    value={
+                      p.estado_aprobacion === "pendiente"
+                        ? rolesPendientes[p.id] ?? p.rol
+                        : p.rol
+                    }
+                    onChange={(e) =>
+                      p.estado_aprobacion === "pendiente"
+                        ? setRolesPendientes((current) => ({
+                            ...current,
+                            [p.id]: e.target.value as RolUsuario,
+                          }))
+                        : handleChangeRol(p.id, e.target.value)
+                    }
                     >
                       {Object.entries(rolesLabels).map(([key, label]) => (
                         <option key={key} value={key}>{label}</option>
@@ -95,13 +162,28 @@ export default function UsuariosPage() {
                   )}
                 </td>
                 <td>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${p.activo ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-                    {p.activo ? t("common.active") : t("common.inactive")}
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${p.estado_aprobacion === "pendiente" ? "bg-amber-100 text-amber-800" : p.activo ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
+                    {p.estado_aprobacion === "pendiente"
+                      ? t("configuracion.pending")
+                      : p.activo
+                        ? t("common.active")
+                        : t("common.inactive")}
                   </span>
                 </td>
                 {isGerente && (
                   <td>
-                    <span className="text-xs text-gray-400">{t("configuracion.clickRole")}</span>
+                    {p.estado_aprobacion === "pendiente" ? (
+                      <button
+                        type="button"
+                        className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                        disabled={!nombresPendientes[p.id]?.trim()}
+                        onClick={() => handleApprove(p.id)}
+                      >
+                        {t("configuracion.approve")}
+                      </button>
+                    ) : (
+                      <span className="text-xs text-gray-400">{t("configuracion.clickRole")}</span>
+                    )}
                   </td>
                 )}
               </tr>

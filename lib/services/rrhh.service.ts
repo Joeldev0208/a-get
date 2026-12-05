@@ -100,6 +100,12 @@ export async function listarAsistencia(empresaId: string): Promise<AsistenciaCon
   );
 }
 
+export async function listarMiAsistencia(): Promise<AsistenciaConEmpleado[]> {
+  const { data, error } = await supabase.rpc("list_my_attendance");
+  if (error) throw new Error(`Error al cargar asistencia propia: ${error.message}`);
+  return data ?? [];
+}
+
 export async function obtenerAsistencia(id: string, empresaId: string): Promise<AsistenciaConEmpleado> {
   return fromSupabaseSingle(
     supabase

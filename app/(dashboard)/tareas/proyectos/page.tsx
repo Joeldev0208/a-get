@@ -19,6 +19,7 @@ import {
 import { listarEmpleados } from "@/lib/services/rrhh.service";
 import { ServiceError } from "@/lib/services/supabase-service";
 import { obtenerPerfilActual } from "@/lib/services/empresa";
+import { esRolEmpleado, type RolUsuario } from "@/lib/types/empresa";
 import type { Proyecto, TareaConAsignado, ColumnaKanban, Comentario } from "@/lib/types/tareas";
 import type { Empleado } from "@/lib/types/rrhh";
 import { Pencil, Trash2, MessageSquare, Send } from "lucide-react";
@@ -304,6 +305,7 @@ export default function ProyectosPage() {
   const [loadingTareas, setLoadingTareas] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [empresaId, setEmpresaId] = useState<string>("");
+  const [rol, setRol] = useState<RolUsuario | null>(null);
 
   // Modales
   const [proyectoModalOpen, setProyectoModalOpen] = useState(false);
@@ -325,10 +327,11 @@ export default function ProyectosPage() {
       const perfil = await obtenerPerfilActual();
       if (!perfil) throw new Error("Could not get user profile");
       setEmpresaId(perfil.empresa_id);
+      setRol(perfil.rol);
 
       const [proys, emps] = await Promise.all([
         listarProyectos(perfil.empresa_id),
-        listarEmpleados(perfil.empresa_id),
+        esRolEmpleado(perfil.rol) ? Promise.resolve([]) : listarEmpleados(perfil.empresa_id),
       ]);
       
       setProyectos(proys);
@@ -408,6 +411,7 @@ export default function ProyectosPage() {
 
   if (loading) return <Loading />;
   if (error) return <ErrorBox error={error} onRetry={cargarProyectos} />;
+  const readOnly = rol !== null && esRolEmpleado(rol);
 
   return (
     <div>
@@ -423,6 +427,7 @@ export default function ProyectosPage() {
             onNew={() => { setProyectoEditando(null); setProyectoModalOpen(true); }}
             onEdit={handleEditarProyecto}
             onDelete={handleEliminarProyecto}
+            readOnly={readOnly}
           />
         </div>
 
@@ -436,21 +441,22 @@ export default function ProyectosPage() {
             onEditarTarea={handleEditarTarea}
             onEliminarTarea={handleEliminarTarea}
             loading={loadingTareas}
+            readOnly={readOnly}
           />
         </div>
       </div>
 
       {/* Modal Proyecto (crear/editar) */}
-      <ProyectoForm
+      {!readOnly && <ProyectoForm
         isOpen={proyectoModalOpen}
         onClose={() => { setProyectoModalOpen(false); setProyectoEditando(null); }}
         onSuccess={cargarProyectos}
         empresaId={empresaId}
         proyecto={proyectoEditando}
-      />
+      />}
 
       {/* Modal Tarea (crear/editar) */}
-      <TareaForm
+      {!readOnly && <TareaForm
         isOpen={tareaModalOpen}
         onClose={() => { setTareaModalOpen(false); setTareaEditando(null); }}
         onSuccess={recargarTareas}
@@ -458,10 +464,10 @@ export default function ProyectosPage() {
         proyectoId={selectedProyectoId || ""}
         empleados={empleados}
         tarea={tareaEditando}
-      />
+      />}
 
       {/* Confirm eliminar proyecto */}
-      <ConfirmDialog
+      {!readOnly && <ConfirmDialog
         isOpen={confirmProyectoOpen}
         onClose={() => { setConfirmProyectoOpen(false); setDeleteProyectoId(null); }}
         onConfirm={confirmarEliminarProyecto}
@@ -470,10 +476,10 @@ export default function ProyectosPage() {
         confirmText={t("common.delete")}
         cancelText={t("common.cancel")}
         variant="danger"
-      />
+      />}
 
       {/* Confirm eliminar tarea */}
-      <ConfirmDialog
+      {!readOnly && <ConfirmDialog
         isOpen={confirmTareaOpen}
         onClose={() => { setConfirmTareaOpen(false); setDeleteTareaId(null); }}
         onConfirm={confirmarEliminarTarea}
@@ -482,7 +488,7 @@ export default function ProyectosPage() {
         confirmText={t("common.delete")}
         cancelText={t("common.cancel")}
         variant="danger"
-      />
+      />}
     </div>
   );
 }
